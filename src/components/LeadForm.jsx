@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUTMs } from '@/hooks/useUTMs';
-import { getLeadApiUrl } from '@/lib/leadApi';
+import { submitSalesforceLead } from '@/lib/salesforceClient';
 
 export default function LeadForm({ className = "", projectName = "" }) {
     const router = useRouter();
@@ -31,22 +31,14 @@ export default function LeadForm({ className = "", projectName = "" }) {
         setError('');
 
         try {
-            const response = await fetch(getLeadApiUrl(), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    fullName: formData.fullName,
-                    email: formData.email,
-                    phone: formData.phone,
-                    projectInterested: projectName || '',
-                    localityPreferred: formData.preferredLocation || '',
-                    ...utmContext,
-                }),
+            const result = await submitSalesforceLead({
+                fullName: formData.fullName,
+                email: formData.email,
+                phone: formData.phone,
+                projectInterested: projectName || '',
+                localityPreferred: formData.preferredLocation || '',
+                ...utmContext,
             });
-
-            const result = await response.json();
 
             if (result.success) {
                 if (typeof window !== 'undefined') {

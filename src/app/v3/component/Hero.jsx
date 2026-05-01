@@ -1,48 +1,10 @@
 "use client";
 import { useState } from 'react';
 import Image from 'next/image';
-import { Loader2 } from 'lucide-react';
-import { useUTMs } from '@/hooks/useUTMs';
 import LeadForm from './LeadForm';
 
 const Hero = () => {
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitStatus, setSubmitStatus] = useState(null);
     const [showModal, setShowModal] = useState(false);
-    const utmContext = useUTMs();
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setSubmitStatus(null);
-
-        const formData = new FormData(e.target);
-        const data = Object.fromEntries(formData.entries());
-
-        const payload = {
-            ...data,
-            ...utmContext
-        };
-
-        try {
-            const response = await fetch('/api/salesforce', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
-            });
-            const result = await response.json();
-            if (result.success) {
-                setSubmitStatus({ type: 'success', message: 'Thank you! We will contact you shortly.' });
-                e.target.reset();
-            } else {
-                setSubmitStatus({ type: 'error', message: result.message || 'Something went wrong.' });
-            }
-        } catch (error) {
-            setSubmitStatus({ type: 'error', message: 'Failed to submit.' });
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     return (
         <section className="relative pt-40 min-h-screen w-full overflow-hidden text-white bg-[#FDB33A]">

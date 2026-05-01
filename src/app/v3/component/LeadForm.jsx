@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUTMs } from '@/hooks/useUTMs';
 import { User, Mail, Phone, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { getLeadApiUrl } from '@/lib/leadApi';
+import { submitSalesforceLead } from '@/lib/salesforceClient';
 
 export default function LeadForm({ className = "", projectName = "General Enquiry" }) {
     const router = useRouter();
@@ -28,15 +28,7 @@ export default function LeadForm({ className = "", projectName = "General Enquir
         };
 
         try {
-            const response = await fetch(getLeadApiUrl(), {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
-
-            const result = await response.json();
+            const result = await submitSalesforceLead(payload);
 
             if (result.success) {
                 router.push('/thank-you');
