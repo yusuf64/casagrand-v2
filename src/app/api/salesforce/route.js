@@ -30,7 +30,6 @@ function normalizePhone(phone) {
   if (raw.startsWith("+")) return raw;
   const digits = raw.replace(/\D/g, "");
   if (!digits) return "NA";
-  // Default to India country code, matching the existing site behaviour.
   if (digits.length === 10) return `+91${digits}`;
   return `+${digits}`;
 }
@@ -43,7 +42,6 @@ export async function POST(request) {
       email,
       phone,
       projectInterested,
-      // UTM / attribution
       utm_source = "",
       utm_medium = "",
       utm_campaign = "",
@@ -53,15 +51,11 @@ export async function POST(request) {
       campaignid = "",
       adgroupid = "",
       gclid = "",
-
-      // Optional lead detail fields
       preferredApartmentType = "",
       unitType = "Residential",
       budget = "",
       localityPreferred = "",
       messageWebsite = "",
-
-      // Page context
       submission_url = "",
       initial_utm_url = "",
     } = body || {};
@@ -73,40 +67,32 @@ export async function POST(request) {
       );
     }
 
-    const sfProjectName = resolveSalesforceProjectName(projectInterested);
+    const project = resolveSalesforceProjectName(projectInterested);
     const secondarySource = bucketSecondarySource(utm_source);
-    const tertiarySource = buildTertiarySource(sfProjectName);
-
+    const tertiarySource = buildTertiarySource(project);
     const { firstName, lastName } = splitName(fullName);
-    const mobilePhone = normalizePhone(phone);
     const sourceUrl = submission_url || initial_utm_url || "";
 
     const salesforcePayload = {
       FirstName: firstName,
       LastName: lastName || "NA",
-      // Salesforce Lead requires Company; mirror the PHP behaviour of
-      // populating it with the last name when no company is collected.
       Company: lastName || "NA",
       Email: email,
-
-      Project_Interested_Digital__c: sfProjectName,
+      Project_Interested_Digital__c: project,
       LeadSource: "Digital",
       Secondary_source__c: secondarySource,
       Tertiary_Source__c: tertiarySource,
-
       utm_campaign__c: utm_campaign || "NA",
       utm_content__c: utm_content || "NA",
       utm_medium__c: utm_medium || "NA",
       utm_source__c: utm_source || "Organic",
       utm_term__c: utm_term || "NA",
-
       UnitType: unitType || "Residential",
       Budget__c: budget || "",
       Locality_Preferred__c: localityPreferred || "",
       Preferred_Apartment_Type__c: preferredApartmentType || "",
       Message_website__c: messageWebsite || "",
-
-      MobilePhone: mobilePhone,
+      MobilePhone: normalizePhone(phone),
       GCLID__c: gclid || "",
       website_id: "2",
       srd: "",
@@ -145,7 +131,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: "Lead successfully pushed to CRM",
-      project: sfProjectName,
+      project,
       secondarySource,
       tertiarySource,
     });
