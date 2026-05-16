@@ -12,7 +12,8 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: 3001,
-        CORS_ORIGIN: "https://www.casagrandchennai.com",
+        CORS_ORIGIN:
+          "https://www.casagrandchennai.com,https://casagrandcasablanca.com,https://www.casagrandcasablanca.com",
       },
     },
   ],
